@@ -1,0 +1,268 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,fancyhdr,xcolor,lmodern}
+\usepackage[T1]{fontenc}
+\definecolor{ink}{HTML}{163858}
+\definecolor{sea}{HTML}{006961}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}HAMILTONIAN WITNESSES \quad / \quad RESEARCH DRAFT}
+\fancyhead[R]{\small\sffamily\color{ink}27 DECEMBER 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}Short witnesses for Hamiltonian paths}
+\fancyfoot[R]{\sffamily\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\newcommand{\sect}[1]{\par\pdfbookmark[1]{#1}{sec\thepage}\vspace{4pt}{\large\bfseries\sffamily\color{ink}#1}\par}
+\newcommand{\lab}[1]{\textbf{\color{sea}#1.}}
+\newcommand{\N}{\mathcal N}
+\newcommand{\V}{\mathcal V}
+\newcommand{\eps}{\varepsilon}
+\raggedbottom\linespread{1.0}
+\usepackage[hidelinks]{hyperref}
+\pdfstringdefDisableCommands{\def\quad{ }}
+\hypersetup{pdftitle={Short Witnesses for Hamiltonian Paths}}
+\newcommand{\sub}[1]{\par\medskip{\large\sffamily\bfseries\color{ink}#1}\par}
+\begin{document}
+{\huge\sffamily\bfseries\color{ink}Short Witnesses for Hamiltonian Paths\par}
+\medskip
+\lab{Abstract} We give a randomized polynomial-time algorithm that finds a Hamiltonian path in any positive $n$-vertex instance with probability at least $2^{-O(n\log\log n)}$. This gives public-coin witnesses of length $O(n\log\log n)$ and refutes the Quasilinear Witness Hypothesis. The key structural result is that the exchange digraph of a unique Hamilton cycle admits a partition into polylogarithmically many acyclic sets. We prove it using a sufficient condition for directed Hamiltonicity based on open neighborhoods.
+
+\sect{1 \quad Introduction}
+A Hamiltonian path on $n$ vertices can be specified by its position in a list of $n!$ permutations. Can a polynomial-time decoder that already knows the graph recover a path from substantially fewer than $n\log_2 n$ bits? Aggarwal's Quasilinear Witness Hypothesis (QLWH) predicts that some positive fraction of this length is necessary even with public randomness [1].
+
+We follow [1, Section 2.2]. Given a graph and a public random seed of polynomial length, preprocessing produces a verifier and a decoder for $\ell(n)$-bit strings. All three procedures run in polynomial time, as does the computation of $\ell(n)$. For every seed, each accepted string must decode to a valid path. On each sufficiently large positive input, at least half the seeds must admit an accepted string. Only $\ell(n)$ counts toward the witness length.
+
+\lab{Theorem 1} A single randomized algorithm runs in polynomial time on every execution and finds a Hamiltonian path with probability at least $2^{-O(n\log\log n)}$ on every sufficiently large directed or undirected graph that has one. Such graphs admit public-coin witnesses of length $O(n\log\log n)$.
+
+For any fixed $c>0$, this length is eventually below $cn\log_2 n$. Below that cutoff we can set the length to zero and reject every string. Thus the undirected case contradicts [1, Hypothesis 2.4]. The algorithm guesses colors that, with sufficient probability, leave a bipartite graph whose unique perfect matching encodes a path.
+
+\lab{Theorem 2} Suppose an $n$-vertex digraph has a unique Hamilton cycle with successor $\sigma$. Form its exchange digraph by putting $u\to v$ whenever $u\ne v$ and $u\to\sigma(v)$ is present. The exchange digraph has an induced acyclic set of size $\Omega(n/\log^{15}n)$ and a partition into $O(\log^{16}n)$ acyclic sets.
+
+\lab{Theorem 3} Let $D$ be a sufficiently large $n$-vertex digraph. Put $P=\log n$ and $T=\lceil P^{12}\rceil$. For $H=D$ and $H=D^{\rm rev}$, suppose that for each $1\le |S|\le n/2$ and each deletion $F$ of at most $T$ outgoing arcs per source in $S$,
+\[
+                 |N^+_{H-F}(S)|\ge(1+1/P)|S|. \tag{R}
+\]
+Then $D$ has a Hamilton cycle.
+
+We count every reached vertex, including those in $S$. Digraphs are simple and loopless, with opposite arcs allowed. Logs are natural unless indicated.
+
+\lab{How the results fit together} Section 2 guesses the acyclic classes from Theorem 2 to recover a hidden tour by bipartite matching. Why should so few classes suffice? If an induced exchange digraph passed (R) with one extra deletion per source, relabeling its arc heads would let us use Theorem 3 to produce a second tour. Section 3 turns the resulting failures of expansion into an ordering with few backward arcs. Section 4 proves Theorem 3. Neither the coloring nor the expansion tests are computed by the algorithm.
+\newpage
+\sub{1.1 \quad Related work}
+\lab{Witness length} Aggarwal [1, Proposition 4.1] guesses the vertices at odd positions in order and fills the gaps by bipartite matching. The resulting success probability is at least $\lfloor n/2\rfloor!/(2n!)$. The same work obtains short descriptions on sparse inputs by paying for local degree choices [1, Proposition 4.2]. Theorem 1 gives a bound independent of the degrees. Its exponent lies above the linear scale at which the Linear Witness Hypothesis gives a conditional obstruction [1, Proposition 4.1(ii)]. The conversion from probability to witness length is standard [1, Proposition 2.2]. We include it to make the quantifiers explicit.
+
+\lab{What matching must recover} In the odd-position algorithm, the guess specifies an order and matching completes it. Here matching chooses the entire successor permutation. A matching can decompose into many cycles, and even a unique tour can coexist with many such covers. Theorem 2 lets us rule out every competing matching with a single color constraint on its edges. The decoder needs neither the hidden tour nor an algorithm for finding the partition. It samples labels independently on the two sides of the matching instance.
+
+\lab{Expansion criteria} The robust outneighborhood in the dense theory counts targets receiving many arcs from the source set. The sparse extension of Lo and Patel [5, Theorem 1.3] still requires minimum semidegree exceeding $64n^{12/13}(\log n)^{2/13}$ under its parameter choices. Montgomery's pseudorandom criterion [2, Definition 2.1 and Theorem 2.2] requires, among other conditions, that all sets at a prescribed sublinear scale reach more than half the vertices. Condition (R) controls deletions at sources and counts every surviving target. Neither of those two requirements follows.
+
+\lab{An example} For sufficiently large $n$ divisible by seven, partition the vertices into seven equal classes on a cycle. Include both directions within each class and between consecutive classes. At one vertex $v$, keep only $T+2$ incident pairs of opposite arcs. The singleton $\{v\}$ still reaches two vertices after deletions. For any other nonempty $S$ of size at most $n/2$, let $r$ count the classes meeting $S\setminus\{v\}$. Pick one such source per class. Their class neighborhoods cover at least $\min(7,r+2)$ classes. In either direction they reach at least
+\[
+ \min(7,r+2)n/7-r(T+2) \ \ge\ (1+1/P)|S|
+\]
+for large $n$, since $|S|\le\min(n/2,rn/7+1)$. The allowance of two per source covers the missing loop and a possible missing arc to $v$. Yet $v$ has polylogarithmic semidegree, and subsets of a single class reach at most $3n/7$ targets. This separates the hypotheses even under passage to spanning subgraphs.
+
+\lab{Proof techniques} Montgomery [2, Proposition 2.9] derives a perfect matching from two-sided expansion up to half the block size. We use consecutive layer matchings as in the proof of [2, Lemma 5.1] and the idea of reserving a linking structure [3, Section 5]. We need only merge the orbits of an unknown permutation. A chain of switches suffices. The sampling argument in Section 4 controls the effect of choosing this chain before covering the remaining vertices.
+\newpage
+\sect{2 \quad Recovering a hidden tour by matching}
+A directed tour is a perfect matching between a left and a right copy of the vertices whose successor permutation has one orbit. Even when the tour is unique, other perfect matchings can survive. We first isolate a tour, then use colors to eliminate all competing matchings.
+
+\lab{Algorithm} Replace each undirected edge by both arcs if necessary. Add a vertex adjacent in both directions to every original vertex, giving $N=n+1$ vertices. A Hamiltonian path extends to a tour, and removing the added vertex from any tour gives such a path. Let $h=\lceil\log_2 N\rceil$.
+\begin{enumerate}
+\item Independently for each outgoing row, draw a level $j\in\{0,\ldots,h\}$. Retain each arc of that row independently with probability $2^{-j}$.
+\item Draw one fresh level $j$ and put $Q=2^j$. Color all $2N$ bipartite vertices independently and uniformly with $Q$ colors. Keep only arcs with equal endpoint colors.
+\item Find any perfect matching by augmenting paths. If it forms a tour, output the resulting path after verification. Otherwise report failure.
+\end{enumerate}
+For each level draw, round $h+1$ up to a power of two and map extra values to zero. Every level has probability at least $1/(2h+2)$. The algorithm uses $O(N^2\log N)$ fair bits in total.
+
+\lab{Isolation} Expose the rows in order. Given any history leaving a tour, let $t$ be the number of possible heads in the current row among surviving tours. At level $\lceil\log_2 t\rceil$ the probability of retaining exactly one of these heads is one for $t=1$. For $t\ge2$ it is
+\[
+ tp(1-p)^{t-1}\ge 1/(2e),\qquad p=2^{-\lceil\log_2 t\rceil}.
+\]
+Indeed $1/(2t)\le p\le1/t$ and $(1-1/t)^{t-1}\ge e^{-1}$. The event fixes the row while leaving a tour. Each fresh row uses independent bits, so its conditional success probability is at least $1/[4e(h+1)]$. The algorithm never computes $t$.
+
+\lab{Recovery} Condition on any isolated tour $\sigma$ and fix an acyclic partition from Theorem 2 with $d$ classes. The least power of two $Q\ge d$ is guessed with probability at least $1/(2h+2)$. With conditional probability $Q^{-2N}$, left $u$ and right $\sigma(u)$ both receive the class of $u$ for every $u$. Then $\sigma$ survives. In any other matching $\sigma\pi$, each moved point $u$ gives an exchange arc $u\to\pi(u)$ with equal endpoint colors, since $u\to\sigma(\pi(u))$ survives. Each nontrivial cycle of $\pi$ would be monochromatic, contradicting acyclicity.
+
+Let $D_N=O((\log N)^{16})$ bound $d$ uniformly over isolated outcomes. Multiplying the row bounds and using $Q<2d$ gives overall success probability
+\[
+ p_{\rm succ}\ge [4e(h+1)]^{-N}[2(h+1)]^{-1}(2D_N)^{-2N}.
+\]
+Hence $-\log_2 p_{\rm succ}\le 33N\log_2\log N+O(N)$.
+
+\lab{Compression} Set $\ell=34n\lceil\log_2\lceil\log_2(n+4)\rceil\rceil$. This length is polynomial-time computable and $2^\ell p_{\rm succ}\ge2$ eventually. Pad the tape to $b$ bits. Preprocessing hardwires the graph and independent uniform public $A\in\mathbb F_2^{b\times\ell},v\in\mathbb F_2^b$ into the verifier and decoder. On $u\in\mathbb F_2^\ell$ simulate with tape $Au+v$, accepting and returning only verified paths. Distinct strings give pairwise independent uniform tapes since $A(u-u')$ is uniform and $v$ independently masks the first tape. Thus the number $Z$ of accepted strings has $\mathrm{Var}(Z)\le\mathbb E Z$ and $\mathbb E Z\ge2$. Chebyshev gives $\Pr(Z=0)\le1/2$, proving Theorem 1. \hfill$\square$
+\newpage
+\sect{3 \quad Why uniqueness forces few colors}
+Fix the exchange digraph $D$ and the tour $\sigma$ of Theorem 2. We will retain many vertices in a linear order with few backward arcs. Removing conflicts then gives an acyclic set.
+
+Permutations act from right to left. A permutation $\pi$ is supported if every nonfixed move $v\to\pi(v)$ is an arc of $D$. Property (U) means that no supported nonidentity $\pi$ makes $\sigma\pi$ a single cycle.
+
+Uniqueness gives (U), since every supported choice uses only available arcs. Property (U) passes to any nonempty subset $W$ with $\sigma_W$ mapping each vertex to the next member of $W$ along $\sigma$. Extend a supported permutation on $W$ by the identity. Outside $W$ every step follows $\sigma$, so every orbit meets $W$. Starting at $w\in W$ the first return is $\sigma_W(\pi(w))$. Hence a single orbit on $W$ would give a single orbit globally.
+
+\lab{Every large subset fails a test} Consider a node $W$ of order $m$ larger than a fixed absolute cutoff $m_0$ for Theorem 3. Use $T_m=\lceil(\log m)^{12}\rceil$. Test (R) on $D[W]$ with $P=\log m$ and budget $T_m+1$.
+If both directions pass, remove from $D[W]$ the arcs to the cyclic predecessor in $W$ and replace each remaining head $v$ by $\sigma_W(v)$. The resulting $H$ is loopless. It shares no arc with the cyclic order $\sigma_W$ because $D$ was loopless. It passes the same two tests with budget $T_m$. Indeed, column permutation preserves forward open neighborhood sizes, and in reverse it permutes the tested sources. The predecessor deletion costs at most one at each end. Theorem 3 gives a Hamiltonian cycle in $H$, contradicting (U) by undoing the head permutation. Indeed its successor $\tau$ gives the fixed-point-free supported choice $\sigma_W^{-1}\tau$.
+
+\lab{Recursive split} Take a failed test on $S$ of size $u$. Let $N$ be the surviving neighborhood and put
+\[
+ J=S\setminus N,\quad A=S\cap N,\quad Y=N\setminus S,\quad B=W\setminus(S\cup N).
+\]
+Discard $Y$, retain $J$ as a terminal part and recurse on nonempty $B,A$. Concatenate in order $B,J,A$, reversing the order of the parts for a reverse test. In the tested direction all arcs from $S$ to $B\cup J$ were removed. Thus every backward arc across parts and every internal arc of $J$ can be charged to its tested source in $S$ at cost at most $T_m+1$ per vertex. The part $J$ may contain original arcs. Only its residual graph is edgeless. Use the original induced graphs in the recursion. At size at most $m_0$ keep the whole part in any order, at cost at most $m_0$ per vertex.
+
+At each node a charge occurs only on termination or at a descent into $A$, whose size is at most $m/2$. The tested source is the original head in reverse tests. Each retained vertex is charged at most
+\[
+ D_* = m_0+(1+\log_2 n)(T_n+1)
+\]
+times. The bound holds even for a long sequence of descents into $B$, which incur no charge at that vertex.
+
+\lab{Retained mass} Put $F(0)=0$ and $F(x)=x/(3+\log x)^2$ for $x\ge1$. We have $0\le F'(x)\le1$ for $x>1$ and $F(1)-F(0)=1/9$. Since $u\le m/2$, for all sufficiently large $m$,
+\[
+ \frac{F(u)}{F(m)}\ge\frac um\left(1+\frac{2\log 2}{3+\log m}\right)
+ \ge\frac um(1+1/\log m).
+\]
+Write $j=|J|$ and $v=|B|=m-j-|N|>m-j-(1+1/\log m)u$. Thus $F(u-j)\ge F(u)-j$ (use $F(u)\le u$ if $j=u$), and $F(v)\ge F(m)v/m$ even for $v=0$. Hence
+\[
+ F(|A|)+2j+F(v)\ge F(u)+j+F(m)v/m\ge F(m).
+\]
+The last step uses $j(1-F(m)/m)\ge0$. Thus twice the retained count dominates $F(m)$ by induction, including leaves. Enlarge $m_0$ once to cover the inequalities.
+
+\lab{Coloring} The undirected graph formed by the backward arcs has average degree at most $2D_*$ in every induced subgraph, since charges stay at an endpoint. Greedy degeneracy coloring therefore gives a class with only forward arcs, hence an acyclic set of size at least $F(n)/(2(2D_*+1))$. For each induced subgraph of size $s$ the same bound with numerator $F(s)$ holds by heredity. Thus one can remove at least a $1/K$ fraction each time, $K=2(2D_*+1)(3+\log n)^2$. After $\lceil K(1+\log n)\rceil=O((\log n)^{16})$ removals fewer than one vertex remains. This proves Theorem 2. \hfill$\square$
+\newpage
+\sect{4 \quad Hamilton cycles from robust expansion}
+Write $\V=V(D)$. We first reserve blocks for ports, switches and connecting paths. We then wire switches on a fixed vertex set. A second random partition covers the unused vertices by paths back to the inputs. Only then do we choose the switch settings. Both random partitions prove existence.
+
+\sub{4.1 \quad Sampling open neighborhoods}
+Fix either direction and abbreviate the open neighborhood by $N$. For a nonempty source set $A$, start with $C=\varnothing$. As long as some $v\in A$ has more than $T$ neighbors outside $C$, add all its neighbors to $C$. At termination set
+\[
+ X=\{v:|N(\{v\})\setminus C|\le T\},\qquad c=|C|.
+\]
+Then $A\subseteq X$ by termination and $C\subseteq N(A)$ because all selected sources lie in $A$. Pick $\min(|X|,\lfloor n/2\rfloor)$ sources in $X$. Deleting their arcs outside $C$ costs at most $T$ per source, so (R) gives
+\[
+ c\ge(1+1/P)\min(|X|,\lfloor n/2\rfloor).
+ \tag{1}
+\]
+Each singleton has at least $T+2$ neighbors, so $c>T$. In particular $|X|\le 2c$ for large $n$. Each greedy step adds more than $T$ new vertices. The unordered set of selected sources determines $C$ and $X$. Over both directions, the number of possible certificates at each fixed $c$ is at most
+\[
+ 2\sum_{i\le c/T}\binom ni\le\exp(4cP/T). \tag{2}
+\]
+All certificates refer to the full graph, including those used after an embedding.
+
+\lab{Sampling lemma} Put $\rho=1/(1000P)$ and $k=2\lfloor n/(2P^8)\rfloor$. Let $U$ be any fixed population of at least $n/2$ vertices. A uniform $a$-subset $L$ of $U$, $k\le a\le |U|$, satisfies simultaneously for all certificates and $Z=X,C$
+\[
+ \left||L\cap Z|-\frac a{|U|}|U\cap Z|\right|
+ \le \rho \frac an c \tag{3}
+\]
+except with probability $o(n^{-4})$ for each fixed $U,a$, with a uniform bound.
+
+\lab{Proof} Write $w=ac/n$. The count has mean $\mu\le4w$. Its exponential moment is at most $(1-p+pe^t)^a$ for $p=\mu/a$. To see this, assign weight $e^t$ to marked elements and 1 to the rest. The moment is the mean product on $a$ distinct indices. Averaging two weights preserves their sum and cannot decrease their product, so this mean cannot decrease. Repeating with the extremes converges to equal weights, since the squared deviations decrease in sum by half the squared range at each step. For $|t|\le1$ the centered log moment is at most $\mu(e^t-1-t)\le4wt^2$. Markov's inequality at $t=\pm\rho/8$ gives $2\exp(-\rho^2w/16)$ for the two tails. By (2) and $a/n\ge1/(2P^8)$, a union bound over both choices of $Z$ and all certificates gives failure probability at most
+\[
+ 4\sum_{T<c\le n}\exp\{4cP/T-c/(32\cdot10^6P^{10})\}=o(n^{-4}).
+\]
+Indeed the negative term dominates by an unbounded factor and is already $\Omega(P^2)$ at the smallest scale. \hfill$\square$
+
+\lab{Good blocks} Call $V$ of size $a$ good if, for every certificate, with $\delta=1/(100P)$,
+\[
+ |V\cap X|\le(a/n)(|X|+\delta c),\qquad
+ |V\cap C|\ge(a/n)(1-\delta)c .
+\]
+Equation (3) for $U=\V$ implies goodness. Both errors scale with $c$, even for small $X$. 
+
+\newpage
+\sub{4.2 \quad Transfer and routing}
+\lab{Transfer lemma} For good blocks $V,W$ of sizes $a,b$, allowing $V=W$, in either direction and for $A\subseteq V$, $1\le u=|A|\le a/2$,
+\[
+ |N(A)\cap W|\ge \frac ba(1+1/(2P))u. \tag{4}
+\]
+To prove this, choose the certificate of $A$. If $|X|\le\lfloor n/2\rfloor$, then
+\[
+ u\le(a/n)c\left((1+1/P)^{-1}+\delta\right).
+\]
+The target count is at least $(b/n)(1-\delta)c$. Dividing gives (4), since $(1-\delta)/((1+1/P)^{-1}+\delta)\ge1+1/(2P)$ for large $P$. Otherwise (1) gives a target count at least $(b/2)(1-\delta)(1+1/P)(1-1/n)$, which suffices by $u\le a/2$.
+
+
+\lab{Partition} Use $k$ from the sampling lemma and set
+\[
+ g=\lfloor n/P^6\rfloor,\qquad b=\lfloor n/(10^4P^2)\rfloor,
+ \qquad r_0=\lceil P\rceil.
+\]
+Take disjoint blocks of a uniform permutation: ports $I,O$ of size $k$, switch blocks $G_1,G_2$ of size $g$, and $r_0$ routing blocks of size $b$. Put $E_0=I\cup O\cup G_1\cup G_2$, $a=|E_0|$, and let $Z_0$ be the union of all blocks. Then $a\sim2g$, $|Z_0|/n\le1/(5000P)$ eventually. Fix an outcome satisfying (3) from the full population for every block and both unions. Each is marginally uniform and a union bound suffices.
+
+In particular, subsets of $E_0$ of size at most $a/2$ expand into every routing block by a factor at least $b/a\ge P^4/40000$. Within a routing block only the factor $1+1/(2P)$ is guaranteed. 
+
+\lab{Routing lemma} Any list of at most $kP^{3/2}$ ordered pairs with all endpoints distinct in $E_0$ can be linked with disjoint interiors in the routing blocks. The list can depend on the partition.
+
+\lab{Proof} In each fresh block $V$ greedily route pending pairs by paths of at most $2h$ edges with interiors in its unused part, $h=\lceil 40P^2\rceil$. Continue until no such pair remains. For $p$ requests at the start, let $D_0$ be the used vertices in $V$, $z=|D_0|\le2hp$. As $p\le kP^{3/2}=O(n/P^{13/2})=o(a)$, we have $z=O(n/P^{9/2})$ and $zP^2/b=O(P^{-1/2})$.
+
+\lab{Closed neighborhoods for pruning} Put $R=V\setminus D_0$. In one direction choose a largest $J\subseteq R$ with $|J|\le b/2$ and
+\[
+ |(J\cup N(J))\cap R|\le (1+1/(4P))|J|.
+\]
+The empty set qualifies. By (4), $(1+1/(2P))|J|\le z+(1+1/(4P))|J|$, so $|J|\le4Pz=o(b/P)$. Write $K=R\setminus J$. For $A\subseteq K$ of size $1\le u\le b/4$, maximality gives
+\[
+ |(A\cup N(A))\cap K|>(1+1/(4P))u .
+\]
+Otherwise adding $A$ to $J$ respects the size limit and increases its closed neighborhood in $R$ by at most the left side. For $b/4<u\le b/2$, (4) inside $V$ minus $z+|J|=o(b/P)$ gives the same lower bound. Only growth of balls is needed here, so counting their previous vertices is valid.
+
+\lab{Two cores} Repeat separately in reverse. A start with an arc into the forward core reaches more than $b/2$ vertices there within $h$ steps since $(h-1)\log(1+1/(4P))>P$. A target with a predecessor in the reverse core has the analogous reverse ball. They intersect inside $V$, even for different cores. Erasing repeated-vertex segments from the walk gives a permitted path.
+
+\lab{Progress} By greedy maximality each remaining pair has a start missing the forward core or an end missing the reverse core. The starts missing the forward core form a subset of $E_0$ of size at most $p<a/2$. Their neighbors in $V$ lie in $D_0\cup J$. By (4) they number at most $(a/b)(1+4P)z$. The reverse estimate and distinctness of endpoints give at most
+\[
+ 4h(1+4P)(a/b)p=O(p/P)
+\]
+requests left. For large $P$ this is at most $p/4$. After $r_0$ rounds $n4^{-r_0}\le n^{1-\log 4}<1$, proving the claim. \hfill$\square$
+\newpage
+\sub{4.3 \quad A chain of switches}
+Index each of $I,O$ by $0,\ldots,k-1$. A switch has two entrances and two exits. In either of its settings it covers the same vertices by two disjoint directed paths. One setting preserves the order of the two wires, the other interchanges them.
+
+Use $k$ wires from $I$ to $O$. Place one switch between wires $0$ and $i$ for $i=1,\ldots,k-1$ in increasing order along wire 0. A wire segment is a path from a port or switch exit to the next entrance or port. Wire $i>0$ meets just its own switch. The external wire segments progress in an acyclic order. Thus every choice covers the same set $W_*$ by $k$ disjoint paths from $I$ to $O$. Write $\gamma$ for the resulting permutation of indices.
+
+\lab{Closing rule} Suppose $k$ disjoint directed paths from $O$ back to $I$ use exactly $\V\setminus W_*$ as their internal vertices. Write $f$ for their endpoint permutation. Some choice of switches gives a Hamilton cycle. In fact $c(f)-1$ crossed switches suffice, where $c$ counts all permutation cycles.
+
+\lab{Proof} With composition from right to left, if switches $i_1<\cdots<i_t$ are crossed then
+\[
+              \gamma=(0\,i_t)\cdots(0\,i_1).
+\]
+The union is a cycle cover and every cycle meets $I$. Its first-return permutation on $I$ is $f\gamma$. Choose one index in each cycle of $f$ other than the cycle containing $0$. Cross precisely those switches. Starting with $f$, multiply on the right by the indicated transpositions in decreasing index order. Each exchanges the successors of $0$ and a point of an as yet untouched cycle. Cutting the two outgoing arcs and reconnecting them crosswise joins exactly these two cycles. The final permutation has one cycle.  \hfill$\square$
+
+\lab{Supply} For $A\subseteq G_1$, $B\subseteq G_2$, each of size at least $0.99g$, at least $gP^4$ arcs go from $A$ to $B$. Otherwise at least $0.4g$ sources in $A$ have at most $2P^4$ neighbors in $B$. Form their forward certificate in the full graph. The at most $n/T$ selected sources give $|C\cap B|\le2P^4n/T=O(n/P^8)=o(g)$. Goodness of $G_2$ gives $(1-\delta)gc/n\le0.01g+o(g)$, hence $c\le0.02n$. But goodness of $G_1$ gives $0.4g\le (g/n)(|X|+\delta c)$, contradicting $|X|\le2c$.
+
+\lab{Building a switch} Put $q=2\lceil P\rceil$. Select $k-1$ disjoint bipartite cycles of length $2q$ among arcs directed from $G_1$ to $G_2$, ignoring orientation when finding cycles. Indeed, after removing $O(kq)=o(g)$ vertices per side, pad to $2g$ vertices with isolates. The supply bound exceeds $100q(2g)^{1+1/q}$ since $(2g)^{1/q}\le e$. Bondy and Simonovits [4, Theorem 1] give lengths $2\ell$ for integers $q\le\ell\le q(2g)^{1/q}$ with this uniform constant. Take $\ell=q$. Label its arcs
+\[
+ x_i\to y_i,\qquad x_i\to y_{i+1}\qquad(1\le i\le q)
+\]
+with indices modulo $q$. Request wires $y_i\leadsto x_{i+1}$ for $1\le i\le q-2$. Inputs are $x_1,x_q$, outputs $y_{q-1},y_q$.
+\begin{itemize}
+\item The first matching follows $x_1,\ldots,x_{q-1}$ in order using the wires, and sends $x_q$ directly to $y_q$.
+\item The second follows the odd $x$ indices from $x_1$ to exit at $y_q$. Starting at $x_q$ it reaches $y_1$, then uses the even $x$ indices $2,4,\ldots,q-2$ to exit at $y_{q-1}$.
+\end{itemize}
+Each setting uses every switch vertex and all its internal wires exactly once.
+
+\lab{All requests} Internal wires run from $y_1,\ldots,y_{q-2}$ to $x_2,\ldots,x_{q-1}$. The remaining terminals and all ports occur once externally. Wire 0 has $k$ segments and each other wire has two. Thus $(k-1)(q-2)+(3k-2)=k+(k-1)q\le kP^{3/2}$ requests have distinct endpoints. Route them together by Section 4.2. The resulting $W_*$ lies inside $Z_0$ and contains $I\cup O$.
+\newpage
+\sub{4.4 \quad Covering the unused vertices}
+The wiring fixes $W_*$ before any switch is set. Although the choice of $W_*$ can be highly nonuniform, it lies entirely inside $Z_0$. We will use the accuracy of the entire reserved region to control the loss in each neighborhood.
+
+\lab{Units} Fix the partition and any admissible wiring. Let $r=|\V\setminus W_*|\bmod k$. Choose $r$ disjoint arcs from unused $G_1$ into unused $G_2$ by repeatedly applying the supply bound, since $O(kP)+k=o(g)$ vertices per side suffice. Make each chosen arc one unit with its tail as entry and head as exit. Each other unused vertex is a unit with equal entry and exit. The total number of units $N=|\V\setminus W_*|-r$ is divisible by $k$. Each role maps the units injectively to a population $U$ of size $N$ containing $\V\setminus Z_0$. In particular $N\ge (1-1/(5000P))n$.
+
+\lab{Robustness to the embedding} The accuracy of $Z_0$ in (3) gives for every certificate
+\[
+ |C\cap Z_0|\le (1+\rho)|Z_0|c/n\le \rho c.
+\]
+Fix any history through padding. Draw a fresh uniform permutation of the units and split them into layers of size $k$. The entry map and exit map are each bijections onto their respective populations. Thus each layer image separately is a uniform $k$-subset of its population. By (3), the conditional failure probability over all images is at most $2n\cdot o(n^{-4})=o(n^{-3})$, uniformly over histories. No independence between images or union bound over wirings is needed. Fix a successful ordering. Each image $V$ satisfies
+\[
+\begin{aligned}
+ |V\cap C|&\ge(k/N)(1-\rho)c-\rho kc/n\ge(1-2\rho)kc/n,\\
+ |V\cap X|&\le(k/N)|X|+\rho kc/n\le(k/n)(|X|+3\rho c).
+\end{aligned}
+\]
+Here $n/N\le1+\rho$ and $|X|\le2c$. Since $3\rho<\delta$, all images are good. The original ports are good by the first sampling step.
+
+\lab{Hall and closure} Match $O$ to first entries, each layer's exits to the next entries, and final exits to $I$. On both sides of every interface (4) gives strictly more neighbors than the size of any nonempty set of size at most $k/2$. If a left set of size $u>k/2$ violates Hall, its missed targets have size greater than $k-u$ but less than $k/2$ by considering any $k/2$ of its sources. Their reverse neighborhood has size at most $k-u$, impossible. Thus each interface has a perfect matching. These choices are compatible: every unit receives one arc at its entry and sends one at its exit. Layer indices increase, precluding internal cycles. Concatenation traverses each unit once and gives $k$ paths from $O$ to $I$ with interiors partitioning $\V\setminus W_*$. The closing rule now gives a Hamilton cycle, proving Theorem 3. \hfill$\square$
+
+\sub{References}
+\small
+[1] D. Aggarwal. \emph{Unpredictability in Fine-Grained Complexity: The Linear and Quasilinear Witness Hypotheses}. \href{https://arxiv.org/abs/2612.19657}{arXiv:2612.19657}, 2026. Sections 2.2, 2.3 and 4.1.
+
+[2] R. Montgomery. \emph{Hamiltonicity in random directed graphs is born resilient}. \href{https://arxiv.org/abs/1901.09605}{arXiv:1901.09605}, Definition 2.1, Theorem 2.2, Proposition 2.9 and the proof of Lemma 5.1.
+
+[3] N. Dragani\'c, R. Montgomery, D. Munh\'a Correia, A. Pokrovskiy and B. Sudakov. \emph{Hamiltonicity of expanders: optimal bounds and applications}. \href{https://arxiv.org/abs/2402.06603}{arXiv:2402.06603}, Section 5.
+
+[4] J. A. Bondy and M. Simonovits. \emph{Cycles of even length in graphs}. Journal of Combinatorial Theory B 16 (1974), 97--105. \href{https://doi.org/10.1016/0095-8956(74)90052-5}{Theorem 1}.
+
+[5] A. Lo and V. Patel. \emph{Hamilton cycles in sparse robustly expanding digraphs}. Electronic Journal of Combinatorics 25(3), P3.44 (2018). \href{https://arxiv.org/abs/1507.04472}{arXiv:1507.04472}, Theorem 1.3.
+\end{document}
